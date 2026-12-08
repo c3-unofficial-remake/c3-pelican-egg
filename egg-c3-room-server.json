@@ -1,0 +1,153 @@
+{
+    "_comment": "Pelican / Pterodactyl egg for the C3 room server (unofficial Cossacks 3 remake).",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://raw.githubusercontent.com/c3-unofficial-remake/c3-pelican-egg/main/egg-c3-room-server.json"
+    },
+    "exported_at": "2026-12-08T00:00:00+00:00",
+    "name": "C3 room server",
+    "author": "c3-remake-dev@users.noreply.github.com",
+    "description": "An online room server for C3, the unofficial Cossacks 3 remake. Players find the room in the game's online list and play there. Needs a Cossacks 3 install on the node and a hosting token.",
+    "features": null,
+    "docker_images": {
+        "0.5.0": "ghcr.io/c3-unofficial-remake/c3-server:0.5.0",
+        "latest": "ghcr.io/c3-unofficial-remake/c3-server:latest"
+    },
+    "file_denylist": [],
+    "startup": "/opt/c3/C3Game.x86_64 -batchmode -nographics -logFile - -c3-server",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"Hosted room '\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/sh\nset -e\ncd /mnt/server\nmkdir -p game Matches Addons Maps Logs Cache\nif [ ! -f game/README.txt ]; then\n  printf '%s\\n' 'Put a Cossacks 3 install here (the folder that holds data/),' 'or point the Game folder variable at a host mount.' > game/README.txt\nfi\necho 'C3 room server: folders ready.'\n",
+            "container": "alpine:3.20",
+            "entrypoint": "sh"
+        }
+    },
+    "variables": [
+        {
+            "name": "Hosting token",
+            "description": "The account hosting credential the room server signs in with.",
+            "env_variable": "C3_HOSTING_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:512",
+            "field_type": "text"
+        },
+        {
+            "name": "Online name",
+            "description": "The server's nickname in the room. Empty uses room-<random>.",
+            "env_variable": "C3_ONLINE_NAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Room name",
+            "description": "The room's name in the online list. Empty uses the online name.",
+            "env_variable": "C3_ROOM_NAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Message of the day",
+            "description": "Shown to each joining player in the room chat. \\n breaks lines. Empty shows none.",
+            "env_variable": "C3_MOTD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:1024",
+            "field_type": "text"
+        },
+        {
+            "name": "Public address",
+            "description": "The node's public IPv4 address, advertised with the server port so players connect directly. Empty relies on ICE only.",
+            "env_variable": "C3_PUBLIC_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|ipv4",
+            "field_type": "text"
+        },
+        {
+            "name": "Port",
+            "description": "The UDP port matches play on. It must be the same number as the server's primary allocation.",
+            "env_variable": "C3_PORT",
+            "default_value": "49152",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1024,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Game folder",
+            "description": "Where the Cossacks 3 install is inside the container: game/ in the server files, or a host mount path.",
+            "env_variable": "C3_GAME_ROOT",
+            "default_value": "/home/container/game",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:256",
+            "field_type": "text"
+        },
+        {
+            "name": "Workshop folders",
+            "description": "Optional Cossacks 3 Steam Workshop folders (comma-separated paths inside the container) for Workshop addons.",
+            "env_variable": "C3_WORKSHOP_ROOTS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:1024",
+            "field_type": "text"
+        },
+        {
+            "name": "Data folder",
+            "description": "Where the server keeps matches, addons, maps, logs and caches.",
+            "env_variable": "C3_DATA_FOLDER",
+            "default_value": "/home/container",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "Match folder",
+            "description": "Where finished and running match files go.",
+            "env_variable": "C3_MATCH_FOLDER",
+            "default_value": "/home/container/Matches",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "Drain file",
+            "description": "Creating this file makes the room quit once nobody plays, so a restart doesn't end a match.",
+            "env_variable": "C3_DRAIN_FILE",
+            "default_value": "/home/container/drain",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "Home",
+            "description": "The container's home folder.",
+            "env_variable": "HOME",
+            "default_value": "/home/container",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string",
+            "field_type": "text"
+        }
+    ]
+}
