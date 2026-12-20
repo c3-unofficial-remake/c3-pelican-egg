@@ -10,6 +10,7 @@
     "description": "An online room server for C3, the unofficial Cossacks 3 remake. Players find the room in the game's online list and play there. Needs a Cossacks 3 install on the node and a hosting token.",
     "features": null,
     "docker_images": {
+        "0.7.2": "ghcr.io/c3-unofficial-remake/c3-server:0.7.2",
         "0.7.1": "ghcr.io/c3-unofficial-remake/c3-server:0.7.1",
         "0.5.0": "ghcr.io/c3-unofficial-remake/c3-server:0.5.0",
         "latest": "ghcr.io/c3-unofficial-remake/c3-server:latest"
